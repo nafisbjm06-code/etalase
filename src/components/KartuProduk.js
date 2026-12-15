@@ -1,7 +1,7 @@
-import { Image, StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { WARNA } from "@/constants/warna";
-export default function KartuProduk({ produk }) {
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { WARNA } from '@/constants/warna';
+export default function KartuProduk({ produk, favorit, onTekanFavorit }) {
     return (
         <View style={styles.kartu}>
             <View style={styles.wadahGambar}>
@@ -10,10 +10,21 @@ export default function KartuProduk({ produk }) {
                     style={styles.gambar}
                     resizeMode="contain"
                 />
+                <Pressable
+                    style={styles.tombolFavorit}
+                    onPress={onTekanFavorit}
+                    hitSlop={8}
+                >
+                    <Ionicons
+                        name={favorit ? 'heart' : 'heart-outline'}
+                        size={20}
+                        color={favorit ? WARNA.favorit : WARNA.teksRedup}
+                    />
+                </Pressable>
             </View>
             <View style={styles.info}>
                 <Text style={styles.kategori} numberOfLines={1}>
-                    {produk.category.split("-").join(" ")}
+                    {produk.category.split('-').join(' ')}
                 </Text>
                 <Text style={styles.nama} numberOfLines={2}>
                     {produk.title}
@@ -34,11 +45,11 @@ export default function KartuProduk({ produk }) {
 
 const styles = StyleSheet.create({
     kartu: {
-        width: "48%",
+        width: '48%',
         backgroundColor: WARNA.kartu,
         borderRadius: 16,
         marginBottom: 16,
-        boxShadow: "0px 2px 8px rgba(0, 0, 0, 0.08)",
+        boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.08)',
     },
     wadahGambar: {
         backgroundColor: WARNA.latarGambar,
@@ -47,8 +58,20 @@ const styles = StyleSheet.create({
         padding: 12,
     },
     gambar: {
-        width: "100%",
+        width: '100%',
         aspectRatio: 1,
+    },
+    tombolFavorit: {
+        position: 'absolute',
+        top: 8,
+        right: 8,
+        width: 34,
+        height: 34,
+        borderRadius: 17,
+        backgroundColor: WARNA.kartu,
+        alignItems: 'center',
+        justifyContent: 'center',
+        boxShadow: '0px 1px 4px rgba(0, 0, 0, 0.12)',
     },
     info: {
         padding: 12,
@@ -56,31 +79,31 @@ const styles = StyleSheet.create({
     },
     kategori: {
         fontSize: 11,
-        fontWeight: "bold",
+        fontWeight: 'bold',
         color: WARNA.utama,
-        textTransform: "uppercase",
+        textTransform: 'uppercase',
     },
     nama: {
         fontSize: 14,
-        fontWeight: "600",
+        fontWeight: '600',
         color: WARNA.teks,
         lineHeight: 18,
         minHeight: 36,
     },
     baris: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
         marginTop: 4,
     },
     harga: {
         fontSize: 16,
-        fontWeight: "bold",
+        fontWeight: 'bold',
         color: WARNA.utama,
     },
     rating: {
-        flexDirection: "row",
-        alignItems: "center",
+        flexDirection: 'row',
+        alignItems: 'center',
         gap: 2,
     },
     teksRating: {
