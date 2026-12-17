@@ -22,6 +22,7 @@ export default function Beranda() {
     const [pesanError, setPesanError] = useState('');
     const [favorit, setFavorit] = useState([]);
     const [kataKunci, setKataKunci] = useState('');
+    const [menyegarkan, setMenyegarkan] = useState(false);
 
     async function muatProduk() {
         setMemuat(true);
@@ -39,6 +40,18 @@ export default function Beranda() {
     useEffect(() => {
         muatProduk();
     }, []);
+
+    async function segarkan() {
+        setMenyegarkan(true);
+        try {
+            const data = await ambilDaftarProduk();
+            setDaftarProduk(data);
+        } catch (error) {
+            setPesanError(error.message);
+        } finally {
+            setMenyegarkan(false);
+        }
+    }
 
     function ubahFavorit(id) {
         if (favorit.includes(id)) {
@@ -98,6 +111,8 @@ export default function Beranda() {
                 numColumns={2}
                 columnWrapperStyle={styles.barisKolom}
                 contentContainerStyle={styles.isiDaftar}
+                refreshing={menyegarkan}
+                onRefresh={segarkan}
                 renderItem={({ item }) => (
                     <KartuProduk
                         produk={item}
