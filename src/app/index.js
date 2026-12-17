@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
     FlatList,
     Pressable,
+    ScrollView,
     StyleSheet,
     Text,
     TextInput,
@@ -22,6 +23,8 @@ export default function Beranda() {
     const [pesanError, setPesanError] = useState('');
     const [favorit, setFavorit] = useState([]);
     const [kataKunci, setKataKunci] = useState('');
+    const [kategoriAktif, setKategoriAktif] = useState('semua');
+    const [urutTermurah, setUrutTermurah] = useState(false);
     const [menyegarkan, setMenyegarkan] = useState(false);
 
     async function muatProduk() {
@@ -69,9 +72,20 @@ export default function Beranda() {
         return <LayarError pesan={pesanError} onCobaLagi={muatProduk} />;
     }
 
-    const produkTampil = daftarProduk.filter((produk) =>
-        produk.title.toLowerCase().includes(kataKunci.toLowerCase()),
+    const daftarKategori = [
+        'semua',
+        ...new Set(daftarProduk.map((produk) => produk.category)),
+    ];
+
+    const produkTersaring = daftarProduk.filter(
+        (produk) =>
+            (kategoriAktif === 'semua' || produk.category === kategoriAktif) &&
+            produk.title.toLowerCase().includes(kataKunci.toLowerCase()),
     );
+
+    const produkTampil = urutTermurah
+        ? [...produkTersaring].sort((a, b) => a.price - b.price)
+        : produkTersaring;
 
     return (
         <View style={styles.layar}>
@@ -97,9 +111,61 @@ export default function Beranda() {
                         </Pressable>
                     )}
                 </View>
-                <Text style={styles.jumlah}>
-                    {produkTampil.length} produk ditemukan
-                </Text>
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={styles.daftarKategori}
+                    contentContainerStyle={styles.isiKategori}
+                >
+                    {daftarKategori.map((kategori) => {
+                        const aktif = kategori === kategoriAktif;
+                        return (
+                            <Pressable
+                                key={kategori}
+                                onPress={() => setKategoriAktif(kategori)}
+                                style={[
+                                    styles.tombolKategori,
+                                    aktif && styles.tombolKategoriAktif,
+                                ]}
+                            >
+                                <Text
+                                    style={[
+                                        styles.teksKategori,
+                                        aktif && styles.teksKategoriAktif,
+                                    ]}
+                                >
+                                    {kategori.split('-').join(' ')}
+                                </Text>
+                            </Pressable>
+                        );
+                    })}
+                </ScrollView>
+                <View style={styles.barisJumlah}>
+                    <Text style={styles.jumlah}>
+                        {produkTampil.length} produk ditemukan
+                    </Text>
+                    <Pressable
+                        onPress={() => setUrutTermurah(!urutTermurah)}
+                        style={[
+                            styles.tombolTermurah,
+                            urutTermurah && styles.tombolTermurahAktif,
+                        ]}
+                    >
+                        <Ionicons
+                            name="swap-vertical"
+                            size={14}
+                            color={urutTermurah ? '#FFFFFF' : WARNA.utama}
+                        />
+                        <Text
+                            style={[
+                                styles.teksTermurah,
+                                urutTermurah && styles.teksTermurahAktif,
+                            ]}
+                        >
+                            Termurah
+                        </Text>
+                    </Pressable>
+                </View>
             </View>
             <BannerPromo
                 judul="Diskon Akhir Pekan"
@@ -177,11 +243,63 @@ const styles = StyleSheet.create({
         fontSize: 15,
         color: WARNA.teks,
     },
+    daftarKategori: {
+        marginTop: 12,
+    },
+    isiKategori: {
+        gap: 8,
+    },
+    tombolKategori: {
+        paddingVertical: 8,
+        paddingHorizontal: 14,
+        borderRadius: 20,
+        backgroundColor: WARNA.kartu,
+        borderWidth: 1,
+        borderColor: WARNA.garis,
+    },
+    tombolKategoriAktif: {
+        backgroundColor: WARNA.utama,
+        borderColor: WARNA.utama,
+    },
+    teksKategori: {
+        fontSize: 13,
+        fontWeight: '600',
+        color: WARNA.teks,
+        textTransform: 'capitalize',
+    },
+    teksKategoriAktif: {
+        color: '#FFFFFF',
+    },
+    barisJumlah: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginTop: 12,
+        marginBottom: 12,
+    },
     jumlah: {
         fontSize: 13,
         color: WARNA.teksRedup,
-        marginTop: 12,
-        marginBottom: 12,
+    },
+    tombolTermurah: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        paddingVertical: 6,
+        paddingHorizontal: 12,
+        borderRadius: 16,
+        backgroundColor: WARNA.utamaMuda,
+    },
+    tombolTermurahAktif: {
+        backgroundColor: WARNA.utama,
+    },
+    teksTermurah: {
+        fontSize: 12,
+        fontWeight: 'bold',
+        color: WARNA.utama,
+    },
+    teksTermurahAktif: {
+        color: '#FFFFFF',
     },
 
     isiDaftar: {
